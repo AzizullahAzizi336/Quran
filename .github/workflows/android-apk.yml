@@ -54,6 +54,7 @@ jobs:
           npx cap sync android
 
       - name: Apply requested launcher icon
+        working-directory: .
         run: |
           python3 -m pip install --quiet pillow
           python3 - <<'PY'
