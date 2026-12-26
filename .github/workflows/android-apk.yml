@@ -53,6 +53,28 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Apply requested launcher icon
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          source = Image.open("quran-launcher-icon.webp").convert("RGBA")
+          root = Path("project/android/app/src/main/res")
+          sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
+          for density, size in sizes.items():
+              target = root / f"mipmap-{density}"
+              target.mkdir(parents=True, exist_ok=True)
+              image = source.resize((size,size), Image.Resampling.LANCZOS)
+              image.save(target / "ic_launcher.png", format="PNG", optimize=True)
+              image.save(target / "ic_launcher_round.png", format="PNG", optimize=True)
+          # Let Android use the supplied complete icon instead of old adaptive layers.
+          for name in ("ic_launcher.xml","ic_launcher_round.xml"):
+              p = root / "mipmap-anydpi-v26" / name
+              if p.exists():
+                  p.unlink()
+          PY
+
       - name: Build debug APK
         working-directory: project/android
         run: |
